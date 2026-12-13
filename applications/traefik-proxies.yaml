@@ -558,7 +558,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum by (class) (label_replace(rate(traefik_entrypoint_requests_total{job=\"traefik-proxy\",proxy=~\"$proxy\",entrypoint=\"websecure\"}[$__rate_interval]), \"class\", \"${1}xx\", \"code\", \"(.)..\"))",
+              "expr": "sum by (class) (label_replace(rate(traefik_entrypoint_requests_total{job=\"traefik-proxy\",proxy=~\"$proxy\",entrypoint=\"websecure\",code=~\"[1-5]..\"}[$__rate_interval]), \"class\", \"${1}xx\", \"code\", \"(.)..\"))",
               "legendFormat": "{{class}}"
             }
           ],
