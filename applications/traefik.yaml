@@ -111,7 +111,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "count(traefik_config_reloads_total)",
+                  "expr": "count(traefik_config_reloads_total{job=\"traefik-metrics\"})",
                   "legendFormat": "__auto",
                   "range": true,
                   "refId": "A"
@@ -210,7 +210,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "sum(rate(traefik_entrypoint_requests_total{entrypoint=~\"$entrypoint\"}[$interval])) by (entrypoint)",
+                  "expr": "sum(rate(traefik_entrypoint_requests_total{job=\"traefik-metrics\",entrypoint=~\"$entrypoint\"}[$interval])) by (entrypoint)",
                   "legendFormat": "{{entrypoint}}",
                   "range": true,
                   "refId": "A"
@@ -308,7 +308,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "(sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"0.3\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method) + \n sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"1.2\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)) / 2 / \n sum(rate(traefik_entrypoint_request_duration_seconds_count{code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)\n",
+                  "expr": "(sum(rate(traefik_entrypoint_request_duration_seconds_bucket{job=\"traefik-metrics\",le=\"0.3\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method) + \n sum(rate(traefik_entrypoint_request_duration_seconds_bucket{job=\"traefik-metrics\",le=\"1.2\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)) / 2 / \n sum(rate(traefik_entrypoint_request_duration_seconds_count{job=\"traefik-metrics\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)\n",
                   "legendFormat": "{{method}}",
                   "range": true,
                   "refId": "A"
@@ -376,7 +376,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "sum(rate(traefik_service_requests_total{service=~\"$service.*\",protocol=\"http\"}[$interval])) by (method, code)",
+                  "expr": "sum(rate(traefik_service_requests_total{job=\"traefik-metrics\",service=~\"$service.*\",protocol=\"http\"}[$interval])) by (method, code)",
                   "legendFormat": "{{method}}[{{code}}]",
                   "range": true,
                   "refId": "A"
@@ -475,7 +475,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        traefik_service_request_duration_seconds_sum{service=~\"$service.*\",protocol=\"http\"} / \n          traefik_service_request_duration_seconds_count{service=~\"$service.*\",protocol=\"http\"},\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)\n\n",
+                  "expr": "topk(15,\n    label_replace(\n        traefik_service_request_duration_seconds_sum{job=\"traefik-metrics\",service=~\"$service.*\",protocol=\"http\"} / \n          traefik_service_request_duration_seconds_count{job=\"traefik-metrics\",service=~\"$service.*\",protocol=\"http\"},\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)\n\n",
                   "legendFormat": "{{method}}[{{code}}] on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -574,7 +574,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        sum by (service,code) \n          (rate(traefik_service_requests_total{service=~\"$service.*\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
+                  "expr": "topk(15,\n    label_replace(\n        sum by (service,code) \n          (rate(traefik_service_requests_total{job=\"traefik-metrics\",service=~\"$service.*\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
                   "legendFormat": "[{{code}}] on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -679,7 +679,7 @@ data:
                         "uid": "prometheus"
                       },
                       "editorMode": "code",
-                      "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{le=\"1.2\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^@]+)@.*\"\n)",
+                      "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{job=\"traefik-metrics\",le=\"1.2\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{job=\"traefik-metrics\",service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^@]+)@.*\"\n)",
                       "legendFormat": "{{service}}",
                       "range": true,
                       "refId": "A"
@@ -774,7 +774,7 @@ data:
                         "uid": "prometheus"
                       },
                       "editorMode": "code",
-                      "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{le=\"0.3\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^@]+)@.*\"\n)",
+                      "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{job=\"traefik-metrics\",le=\"0.3\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{job=\"traefik-metrics\",service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^@]+)@.*\"\n)",
                       "legendFormat": "{{service}}",
                       "range": true,
                       "refId": "A"
@@ -890,7 +890,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method,code) \n          (rate(traefik_service_requests_total{service=~\"$service.*\",code=~\"2..\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
+                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method,code) \n          (rate(traefik_service_requests_total{job=\"traefik-metrics\",service=~\"$service.*\",code=~\"2..\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
                   "legendFormat": "{{method}}[{{code}}] on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -990,7 +990,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method,code) \n          (rate(traefik_service_requests_total{service=~\"$service.*\",code=~\"5..\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
+                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method,code) \n          (rate(traefik_service_requests_total{job=\"traefik-metrics\",service=~\"$service.*\",code=~\"5..\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
                   "legendFormat": "{{method}}[{{code}}] on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -1090,7 +1090,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method,code) \n          (rate(traefik_service_requests_total{service=~\"$service.*\",code!~\"2..|5..\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
+                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method,code) \n          (rate(traefik_service_requests_total{job=\"traefik-metrics\",service=~\"$service.*\",code!~\"2..|5..\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
                   "legendFormat": "{{method}}[{{code}}] on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -1190,7 +1190,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method) \n          (rate(traefik_service_requests_bytes_total{service=~\"$service.*\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
+                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method) \n          (rate(traefik_service_requests_bytes_total{job=\"traefik-metrics\",service=~\"$service.*\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
                   "legendFormat": "{{method}} on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -1290,7 +1290,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method) \n          (rate(traefik_service_responses_bytes_total{service=~\"$service.*\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
+                  "expr": "topk(15,\n    label_replace(\n        sum by (service,method) \n          (rate(traefik_service_responses_bytes_total{job=\"traefik-metrics\",service=~\"$service.*\",protocol=\"http\"}[$interval])) > 0,\n        \"service\", \"$1\", \"service\", \"([^@]+)@.*\")\n)",
                   "legendFormat": "{{method}} on {{service}}",
                   "range": true,
                   "refId": "A"
@@ -1389,7 +1389,7 @@ data:
                     "uid": "prometheus"
                   },
                   "editorMode": "code",
-                  "expr": "sum(traefik_open_connections{entrypoint=~\"$entrypoint\"}) by (entrypoint)\n",
+                  "expr": "sum(traefik_open_connections{job=\"traefik-metrics\",entrypoint=~\"$entrypoint\"}) by (entrypoint)\n",
                   "legendFormat": "{{entrypoint}}",
                   "range": true,
                   "refId": "A"
@@ -1429,14 +1429,14 @@ data:
                   "type": "prometheus",
                   "uid": "prometheus"
                 },
-                "definition": "label_values(traefik_open_connections, entrypoint)",
+                "definition": "label_values(traefik_open_connections{job=\"traefik-metrics\"}, entrypoint)",
                 "hide": 0,
                 "includeAll": true,
                 "multi": false,
                 "name": "entrypoint",
                 "options": [],
                 "query": {
-                  "query": "label_values(traefik_open_connections, entrypoint)",
+                  "query": "label_values(traefik_open_connections{job=\"traefik-metrics\"}, entrypoint)",
                   "refId": "StandardVariableQuery"
                 },
                 "refresh": 1,
@@ -1514,14 +1514,14 @@ data:
                   "type": "prometheus",
                   "uid": "prometheus"
                 },
-                "definition": "label_values(traefik_service_requests_total, service)",
+                "definition": "label_values(traefik_service_requests_total{job=\"traefik-metrics\"}, service)",
                 "hide": 0,
                 "includeAll": true,
                 "multi": false,
                 "name": "service",
                 "options": [],
                 "query": {
-                  "query": "label_values(traefik_service_requests_total, service)",
+                  "query": "label_values(traefik_service_requests_total{job=\"traefik-metrics\"}, service)",
                   "refId": "StandardVariableQuery"
                 },
                 "refresh": 2,
